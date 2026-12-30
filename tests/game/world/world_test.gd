@@ -92,6 +92,28 @@ func test_digging_goes_on_when_the_map_moves_below_the_mouse() -> void:
 	_press(MOUSE_BUTTON_LEFT, BESIDE_THE_RIVER + Vector2i(0, 3), false)
 
 
+func test_a_grid_shows_only_while_digging_or_building() -> void:
+	_start()
+	var grid: BuildGrid = _world.get_node("Grid") as BuildGrid
+	_move(BESIDE_THE_RIVER)
+	assert_true(not grid.visible, "only looking around")
+	_press(MOUSE_BUTTON_LEFT, BESIDE_THE_RIVER, true)
+	assert_true(grid.visible, "digging")
+	_press(MOUSE_BUTTON_LEFT, BESIDE_THE_RIVER, false)
+	_move(BESIDE_THE_RIVER)
+	assert_true(not grid.visible, "done digging")
+	_type(KEY_2)
+	_move(BESIDE_THE_RIVER)
+	assert_true(grid.visible, "a sawmill in the hand")
+
+
+func test_the_grid_fades_away_from_the_mouse() -> void:
+	var grid: BuildGrid = BuildGrid.new()
+	add_child(grid)
+	assert_true(grid.strength_at(Vector2i.ZERO) > grid.strength_at(Vector2i(3, 0)), "weaker")
+	assert_eq(grid.strength_at(Vector2i(6, 0)), 0.0)
+
+
 func _start() -> void:
 	_world = add_scene(WORLD) as World
 

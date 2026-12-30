@@ -4,12 +4,24 @@ extends RefCounted
 
 enum Stage { GROWN, FALLING, STUMP, YOUNG }
 
+## How far a tree may stand from the middle of its cell, in cells. It still belongs to that cell.
+const STRAY: float = 0.26
+
 var _settings: ForestSettings
 var _trees: Dictionary[Vector2i, Plant] = {}
 
 
 func _init(settings: ForestSettings) -> void:
 	_settings = settings
+
+
+## Where the tree of a cell stands. Always the same, so that a new tree grows from its stump.
+static func place_of(cell: Vector2i) -> Vector2:
+	var chance: int = absi(hash(cell))
+	var angle: float = (chance % 360) / 360.0 * TAU
+	# why: the root spreads the trees evenly, or most of them would stand close to the middle
+	var distance: float = sqrt((floori(chance / 360.0) % 100) / 100.0) * STRAY
+	return Vector2(cell) + Vector2(0.5, 0.5) + Vector2.from_angle(angle) * distance
 
 
 func plant(cell: Vector2i) -> void:

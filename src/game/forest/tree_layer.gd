@@ -1,7 +1,7 @@
 class_name TreeLayer
 extends Node2D
-## Shows the trees: grown, falling, as a stump, and young. The kinds take turns from
-## column to column of the grid, so that a wood is mixed.
+## Shows the trees: grown, falling, as a stump, and young. Each cell has its own kind of tree, in
+## no order, so that a wood is mixed.
 
 ## The columns of the sheets.
 const GROWN: int = 0
@@ -55,9 +55,9 @@ func show_forest(forest: Forest) -> void:
 
 
 func _new_tree(cell: Vector2i) -> Sprite2D:
-	var kind: int = posmod(cell.x, sheets.size())
+	var kind: int = posmod(hash(cell * 7 + Vector2i(3, 1)), sheets.size())
 	var body: Sprite2D = _new_sprite(sheets[kind])
-	body.position = Ground.to_pixels(Vector2(cell) + Vector2(0.5, 0.5))
+	body.position = Ground.to_pixels(Forest.place_of(cell)).round()
 	var shadow: Sprite2D = _new_sprite(shadow_sheets[kind])
 	shadow.z_index = -1
 	body.add_child(shadow)

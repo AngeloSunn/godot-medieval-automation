@@ -9,7 +9,7 @@ func test_the_wheel_hangs_over_the_water_cell() -> void:
 		var view: MillView = add_scene(VIEW) as MillView
 		view.show_building(mill, 0)
 		var body: Sprite2D = view.get_node("Body") as Sprite2D
-		var wheel: Vector2 = Ground.to_pixels(Vector2(mill.water_cell()) + Vector2(0.5, 0.5))
+		var wheel: Vector2 = Ground.middle_of(mill.water_cell())
 		var hub: Vector2 = body.to_local(wheel) - Vector2(0, 9)
 		var solid: int = 0
 		for x: int in range(-12, 12):

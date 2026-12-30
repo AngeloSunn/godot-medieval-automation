@@ -22,7 +22,7 @@ func show_building(building: Building, _beat: int) -> void:
 		var cell: Vector2i = cells[floori(float(index) / HALVES)]
 		var half: int = index % HALVES
 		var depth: int = HALF_DEPTH if half == 1 else -HALF_DEPTH
-		var middle: Vector2 = Ground.to_pixels(Vector2(cell) + Vector2(0.5, 0.5)) - position
+		var middle: Vector2 = Ground.middle_of(cell) - position
 		plants.position = middle + Vector2(0, depth)
 		var variant: int = posmod(cell.x * 7 + cell.y * 5, variants)
 		plants.frame = (variant * Crops.Stage.size() + crops.stage(cell)) * HALVES + half

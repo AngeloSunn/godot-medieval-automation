@@ -7,9 +7,9 @@ func test_main_scene_shows_the_world_through_a_camera() -> void:
 	var main: Node = add_scene(MAIN)
 	var camera: Camera2D = get_viewport().get_camera_2d()
 	assert_true(camera != null and main.is_ancestor_of(camera), "main scene has no active camera")
-	var ground: Ground = main.get_node("World/Ground") as Ground
-	var cell: Vector2i = ground.local_to_map(ground.to_local(camera.global_position))
-	assert_true(ground.get_cell_tile_data(cell) != null, "the camera looks at no ground tile")
+	var world: World = main.get_node("World") as World
+	var cell: Vector2i = Ground.cell_at(world.to_local(camera.global_position))
+	assert_true(world.area.has_point(cell), "the camera looks past the map")
 
 
 func test_the_build_bar_puts_a_building_in_the_hand() -> void:

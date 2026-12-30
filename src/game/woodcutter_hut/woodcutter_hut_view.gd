@@ -16,7 +16,7 @@ func show_building(building: Building, _beat: int) -> void:
 	if not hut.chute.is_free():
 		picture = 1 + Beat.picture(hut.chute.progress(), SLIDE_FRAMES)
 	# why: the picture has its origin in the middle of the hut, but the slide stands further in front
-	var foot: Vector2 = Ground.to_pixels(Vector2(hut.front) + Vector2(0.5, 0.5)) - position
+	var foot: Vector2 = Ground.middle_of(hut.front) - position
 	_slide.position = foot
 	_slide.offset = _body.offset - foot
 	_slide.frame = ROWS[building.side] * _slide.hframes + picture

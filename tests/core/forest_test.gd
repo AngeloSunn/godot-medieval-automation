@@ -33,3 +33,16 @@ func test_an_uprooted_tree_is_gone() -> void:
 	forest.uproot(CELL)
 	forest.release(CELL)
 	assert_true(forest.tree_at(CELL) == null, "gone")
+
+
+func test_trees_stray_from_the_grid_but_stay_in_their_cell() -> void:
+	var places: Dictionary[Vector2, bool] = {}
+	var middle: Vector2 = Vector2.ZERO
+	for x: int in 10:
+		for y: int in 10:
+			var stray: Vector2 = Forest.place_of(Vector2i(x, y)) - Vector2(x, y) - Vector2(0.5, 0.5)
+			assert_true(stray.length() <= Forest.STRAY, "in its cell")
+			places[stray] = true
+			middle += stray / 100.0
+	assert_true(places.size() > 80, "hardly two are alike: %d" % places.size())
+	assert_true(middle.length() < 0.05, "to all sides: %s" % middle)

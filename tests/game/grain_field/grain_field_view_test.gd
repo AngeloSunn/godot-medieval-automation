@@ -20,5 +20,5 @@ func test_each_cell_shows_how_far_its_grain_is() -> void:
 			var cell: Vector2i = field.crops.cells()[floori(index / 2.0)]
 			var stage: int = floori(sprite.frame / 2.0) % Crops.Stage.size()
 			assert_eq(stage, field.crops.stage(cell))
-			var feet: Vector2 = Ground.to_pixels(Vector2(cell) + Vector2(0.5, 0.5)) - view.position
+			var feet: Vector2 = Ground.middle_of(cell) - view.position
 			assert_true(absf(sprite.position.y - feet.y) <= 8.0, "it stands in its cell")

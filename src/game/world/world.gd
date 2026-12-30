@@ -17,12 +17,14 @@ const BUILD_ACTIONS: Dictionary[StringName, Building.Kind] = {
 @export var settings: WaterSettings
 @export var settlement_settings: SettlementSettings
 @export var forest_settings: ForestSettings
+@export var trail_settings: TrailSettings
 @export var trees: Array[Vector2i] = []
 
 var water: WaterMap
 var items: FloatingItems
 var forest: Forest
 var settlement: Settlement
+var trails: Trails
 
 var _last_cell: Vector2i
 var _drag: Drag = Drag.NONE
@@ -33,6 +35,7 @@ var _ticks: int = 0
 var _beat: int = 0
 
 @onready var _ground: Ground = $Ground
+@onready var _grid: BuildGrid = $Grid
 @onready var _water_layer: WaterLayer = $Water
 @onready var _flow_lines: FlowLines = $FlowLines
 @onready var _item_layer: ItemLayer = $Items
@@ -55,7 +58,8 @@ func _ready() -> void:
 	var land: Land = Land.new(area, water, forest)
 	settlement = Settlement.new(land, water, items, settlement_settings)
 	_build_tool.use_for(settlement)
-	_ground.cover(area)
+	trails = Trails.new(trail_settings)
+	_ground.cover(area, forest)
 	_show_water()
 
 
@@ -134,12 +138,13 @@ func let_pass(seconds: float) -> void:
 
 ## The place of a cell's middle on the map, in pixels.
 func place_of(cell: Vector2i) -> Vector2:
-	return _ground.map_to_local(cell)
+	return Ground.middle_of(cell)
 
 
 func _advance(seconds: float) -> void:
 	items.advance(seconds)
 	settlement.advance(seconds)
+	trails.advance(settlement, seconds)
 
 
 func _press(drag: Drag, cell: Vector2i) -> void:
@@ -156,17 +161,21 @@ func _press(drag: Drag, cell: Vector2i) -> void:
 ## Also called when the map moves below a mouse that stands still.
 func _point_at(cell: Vector2i) -> void:
 	_cursor.show()
-	_cursor.position = _ground.map_to_local(cell)
+	_cursor.position = Ground.middle_of(cell)
 	_build_tool.point_at(cell)
 	if _drag == Drag.DIG:
 		dig(GridLine.between(_last_cell, cell))
 	elif _drag == Drag.FILL_IN:
 		fill_in(GridLine.between(_last_cell, cell))
 	_last_cell = cell
+	if _drag != Drag.NONE or _build_tool.is_active:
+		_grid.show_around(cell)
+	else:
+		_grid.hide()
 
 
 func _cell_under_pointer() -> Vector2i:
-	return _ground.local_to_map(get_global_transform_with_canvas().affine_inverse() * _pointer)
+	return Ground.cell_at(get_global_transform_with_canvas().affine_inverse() * _pointer)
 
 
 ## The only place where things on the map move, so that they all do it at once.
@@ -177,6 +186,8 @@ func _show_beat() -> void:
 	_building_layer.show_settlement(settlement, _beat)
 	_people_layer.show_settlement(settlement)
 	_tree_layer.show_forest(forest)
+	if _beat % Beat.PER_SECOND == 1:
+		_ground.show_trails(settlement.land, trails)
 
 
 func _splash(cell: Vector2i, has_fallen: bool) -> void:
@@ -191,3 +202,5 @@ func _change_water() -> void:
 func _show_water() -> void:
 	_water_layer.show_water(water)
 	_flow_lines.show_water(water)
+	_ground.show_water_and_woods(water, forest)
+	_ground.show_trails(settlement.land, trails)

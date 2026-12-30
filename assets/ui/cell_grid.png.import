@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://8vs2u3glgw08"
-path="res://.godot/imported/ground_placeholder.png-f7ad9e13b3fae3bcb1f863928f1b418d.ctex"
+uid="uid://bavwn1ktcm0nq"
+path="res://.godot/imported/cell_grid.png-00e6e09f4052b1de25b6f548be5e8143.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/tiles/ground_placeholder.png"
-dest_files=["res://.godot/imported/ground_placeholder.png-f7ad9e13b3fae3bcb1f863928f1b418d.ctex"]
+source_file="res://assets/ui/cell_grid.png"
+dest_files=["res://.godot/imported/cell_grid.png-00e6e09f4052b1de25b6f548be5e8143.ctex"]
 
 [params]
 

@@ -93,3 +93,10 @@ func test_they_wait_when_the_way_home_is_cut_off() -> void:
 	assert_true(not _worker.is_walking(), "nowhere to go")
 	_lands.water.fill_in(Vector2i(6, -3))
 	_wait_for(Woodcutter.Task.THROW)
+
+
+func test_they_stand_right_in_front_of_the_trunk() -> void:
+	_start([TREE])
+	_wait_for(Woodcutter.Task.WORK)
+	var gap: Vector2 = Forest.place_of(TREE) - _worker.place
+	assert_true(gap.is_equal_approx(Vector2(_worker.heading)), "one step away: %s" % gap)

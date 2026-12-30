@@ -99,5 +99,5 @@ func _update() -> void:
 	var hut: WoodcutterHut = building as WoodcutterHut
 	if hut != null:
 		for tree: Vector2i in hut.trees_in_reach():
-			_marks.append(Ground.to_pixels(Vector2(tree) + Vector2(0.5, 0.5)))
+			_marks.append(Ground.to_pixels(Forest.place_of(tree)).round())
 	queue_redraw()

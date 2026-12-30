@@ -46,7 +46,7 @@ func _init(
 
 
 func is_walking() -> bool:
-	return not _way.is_empty()
+	return task == Task.GO or not _way.is_empty()
 
 
 func has_load() -> bool:
@@ -109,6 +109,11 @@ func _release(_place: Vector2i) -> void:
 	pass
 
 
+## Where on the cell the work is.
+func _spot_of(cell: Vector2i) -> Vector2:
+	return _middle_of(cell)
+
+
 ## Called when the work on this cell is done.
 func _finish(_place: Vector2i) -> void:
 	pass
@@ -134,18 +139,26 @@ func _go(seconds: float) -> void:
 	if not _is_there(_target):
 		_has_target = false
 		_look_for_work()
-	elif _walk(seconds) and _target - _cell in WaterMap.SIDES:
-		heading = _target - _cell
-		_begin(Task.WORK)
-	elif not is_walking():
+	elif _way.is_empty() and _target - _cell in WaterMap.SIDES:
+		_step_up(seconds)
+	elif not _walk(seconds) and _way.is_empty():
 		_look_for_work()
+
+
+## The last bit, until the work is right in front of them.
+func _step_up(seconds: float) -> void:
+	heading = _target - _cell
+	var stand: Vector2 = _spot_of(_target) - Vector2(heading)
+	place = place.move_toward(stand, _settings.cells_per_second * seconds)
+	if place == stand:
+		_begin(Task.WORK)
 
 
 func _go_home(seconds: float, then: Task) -> void:
 	if _walk(seconds) and _cell == _home:
 		heading = _water_side
 		_begin(then)
-	elif not is_walking():
+	elif _way.is_empty():
 		_look_for_home()
 
 

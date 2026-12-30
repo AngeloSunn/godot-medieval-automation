@@ -7,6 +7,7 @@ const SECONDS_PER_LOG: float = 1.75
 
 @onready var _world: World = $Main/World
 @onready var _build_tool: BuildTool = $Main/World/BuildTool
+@onready var _grid: BuildGrid = $Main/World/Grid
 
 
 func _ready() -> void:
@@ -24,6 +25,7 @@ func _ready() -> void:
 		_world.let_pass(SECONDS_PER_LOG)
 	_build_tool.toggle(Building.Kind.SAWMILL)
 	_build_tool.point_at(Vector2i(-1, 9))
+	_grid.show_around(Vector2i(-1, 9))
 
 
 func _build(front: Vector2i, side: Vector2i) -> void:

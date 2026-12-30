@@ -33,7 +33,7 @@ Angelo looks at every sprite before it counts as done.
 | | |
 |---|---|
 | Scale | 34 px per metre for everything. A bigger thing is a bigger model, never a scaled sprite |
-| Ground tile | 1 m x 1 m = 48 x 32 px |
+| Cell | 1 m x 1 m = 48 x 32 px |
 | Camera | orthographic, 43 degrees down, turned 45 degrees |
 | Colours | `art/palette.json`: one shade and one lit tone per material |
 | Light | straight from above: a pixel is lit when it faces up and nothing is above it |
@@ -42,8 +42,9 @@ Angelo looks at every sprite before it counts as done.
 - **New colours** go into the palette, not into one sprite. Dark and saturated, with blue at 0 in greens, browns and oranges. Lit is shade x 1.5 per channel, and x 1.25 for bone and white. No pure white.
 - **About 15 to 25 % of the main material is lit.** `tools/render_sprite.py` prints the share. Flat roofs and planks may have more.
 - **Moving parts are rendered frames.** A turning wheel is a row of sprites, not a rotated one. Pixels that do not move keep their colour from frame to frame. Everything on the map changes its picture on the same beat, 12 times per second, so a movement that takes a second has 12 frames, or 6 that stay for two beats.
-- `assets/tiles/ground_placeholder.png` is a stand-in: two flat diamonds in the right size and colours.
-- **Ground tiles** are models too, one top-level object per tile, rendered with `--tiles`. What they leave to the ground below has the material `Holdout`. Their edges are only uneven inside the tile, so that neighbours meet. To change the rivers, edit `tools/blender/build_river_tiles.py` and run the two commands at its top.
+- **The meadow** has no tiles. `src/game/ground/meadow.gdshader` gives each pixel one flat colour of the palette. A patch of another colour has a reason: water, a wood, a building or a trail.
+- **Items** are 0.5 m long and narrower than low water, or 0.3 m wide if they are round. An item is the same model at the same size wherever it shows: `art/log.blend`, `art/plank.blend`, `art/sheaf.blend` and `art/flour_barrel.blend`.
+- **River tiles** are models too, one top-level object per tile, rendered with `--tiles`. What they leave to the ground below has the material `Holdout`. Their edges are only uneven inside the tile, so that neighbours meet. To change the rivers, edit `tools/blender/build_river_tiles.py` and run the two commands at its top.
 - **People** are 1.7 m tall with big heads, hands and boots, and have eight views. A tool leads with its edge. What they hold never vanishes: it leaves the hands in the same frame in which it appears in the water, on the slide or in the machine. A machine keeps the near end of its floor free for the person who works there.
 - **What a person or an item passes stays visible.** A tall building has its open side at +x in the model, and `--mirror` keeps that side at the near end in all four views.
 - **Flat things that people walk on**, such as the soil of a field, are drawn below all shadows: `z_index = -2`. Plants that people wade through are cut into a half behind them and a half in front.

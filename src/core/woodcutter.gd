@@ -33,6 +33,10 @@ func _release(cell: Vector2i) -> void:
 	_land.forest.release(cell)
 
 
+func _spot_of(cell: Vector2i) -> Vector2:
+	return Forest.place_of(cell)
+
+
 func _finish(cell: Vector2i) -> void:
 	_land.forest.fell(cell, _cell - cell)
 

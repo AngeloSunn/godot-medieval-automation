@@ -21,9 +21,7 @@ func splash(water: WaterMap, cell: Vector2i, is_great: bool) -> void:
 	sprite.hframes = FRAMES * 2
 	sprite.frame = 0 if is_great else FRAMES
 	var depth: float = 1.0 + WaterLayer.STEPS[water.level(cell)] * WaterLayer.PIXELS_PER_STEP
-	sprite.position = (
-		(Ground.to_pixels(Vector2(cell) + Vector2(0.5, 0.5)) + Vector2(0, depth)).floor()
-	)
+	sprite.position = ((Ground.middle_of(cell) + Vector2(0, depth)).floor())
 	add_child(sprite)
 	_splashes[sprite] = _beat
 
