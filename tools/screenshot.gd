@@ -25,9 +25,11 @@ func _run() -> void:
 		_stop("Cannot open scene %s." % scene)
 		return
 	await scene_changed
-	var start: int = Time.get_ticks_msec()
+	# why: game time and not real time, because the system slows down windows that are covered
+	var start: int = Engine.get_physics_frames()
 	for moment: String in _options["at"].split(","):
-		while Time.get_ticks_msec() - start < moment.to_float() * 1000.0:
+		var ticks: float = moment.to_float() * Engine.physics_ticks_per_second
+		while Engine.get_physics_frames() - start < ticks:
 			await process_frame
 		await RenderingServer.frame_post_draw
 		var path: String = "%s_%ss.png" % [_options["out"], moment]

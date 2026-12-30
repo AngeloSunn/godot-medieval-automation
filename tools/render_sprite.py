@@ -2,6 +2,9 @@
 
 Reads art/<name>.blend. Writes assets/sprites/<name>.png and <name>_shadow.png, with one row per view and one column per
 frame, and an enlarged preview to .screenshots/sprites/<name>.png. The style is in docs/ART_STYLE.md.
+
+With --tiles, each top-level object of the file is one ground tile of 1 m x 1 m. The rows are the objects in the order of
+their names, each with all its views. The sheet goes to assets/tiles/ and has no shadow. The material Holdout stays empty.
 """
 
 import argparse
@@ -12,6 +15,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -38,6 +42,27 @@ def find_blender() -> str:
 
 
 def sample(source: Path, options: dict) -> dict:
+    """Shares the frames between several Blenders, because each of them only uses one core."""
+    import numpy as np
+
+    frames = options["frames"]
+    jobs = min(len(frames), max((os.cpu_count() or 2) // 2, 1))
+    with ThreadPoolExecutor(jobs) as pool:
+        parts = list(pool.map(lambda job: sample_frames(source, options | {"frames": frames[job::jobs]}), range(jobs)))
+    names = list(dict.fromkeys(str(name) for part in parts for name in part["names"]))
+    joined = {"names": np.array(names), "parts": parts[0]["parts"]}
+    for part in parts:
+        places = np.array([names.index(str(name)) for name in part["names"]] + [-1], np.int16)
+        part["material"] = places[part["material"]]
+    for key in ("material", "up", "covered", "shadow"):
+        first = parts[0][key]
+        joined[key] = np.zeros((first.shape[0], len(frames), *first.shape[2:]), first.dtype)
+        for job, part in enumerate(parts):
+            joined[key][:, job::jobs] = part[key]
+    return joined
+
+
+def sample_frames(source: Path, options: dict) -> dict:
     import numpy as np
 
     with tempfile.TemporaryDirectory() as folder:
@@ -80,7 +105,15 @@ def main() -> int:
     parser.add_argument("--frames", default="1", help="Blender frames to sample, e.g. 1,5,9")
     parser.add_argument("--cell", default="192x192", help="size of one sprite in pixels")
     parser.add_argument("--pivot", default="96,120", help="pixel of the model's origin inside the cell")
+    parser.add_argument("--tiles", action="store_true", help="render ground tiles of 48 x 32 px instead of one sprite")
+    parser.add_argument("--below", type=float, default=0, help="metres that parts may reach below the ground, such as a water wheel")
+    parser.add_argument("--mirror", action="store_true", help="with 4 views: mirror SE and NE, so that +x of the model is always at the near end")
+    parser.add_argument("--no-shadow", action="store_true", help="for things that float, which hide their own shadow")
     options = parser.parse_args()
+    if options.tiles:
+        options.cell, options.pivot = "48x32", "24,16"
+    if options.mirror and options.views != 4:
+        parser.error("--mirror needs --views 4")
     source = ROOT / "art" / f"{options.name}.blend"
     if not source.is_file():
         sys.exit(f"{source} does not exist. Save the model there first.")
@@ -91,7 +124,8 @@ def main() -> int:
     width, height = map(int, options.cell.split("x"))
     pivot = list(map(int, options.pivot.split(",")))
     samples = sample(source, {"cell": [width, height], "pivot": pivot, "yaws": YAWS[options.views],
-                              "frames": list(map(int, options.frames.split(",")))})
+                              "frames": list(map(int, options.frames.split(","))), "tiles": options.tiles, "below": options.below,
+                              "mirrored": [0, 3] if options.mirror else []})
     palette = json.loads((ROOT / "art/palette.json").read_text("utf-8"))
     if unknown := [str(name) for name in samples["names"] if str(name) not in palette]:
         sys.exit(f"Materials without tones: {', '.join(unknown)}. Rename them to a material in art/palette.json, or add a pair there.")
@@ -100,18 +134,19 @@ def main() -> int:
     shadows[samples["shadow"]] = (0, 0, 0, 64)
 
     used = (sprites[..., 3] > 0) | samples["shadow"]
-    if used[:, :, [0, -1]].any() or used[:, :, :, [0, -1]].any():
+    if not options.tiles and (used[:, :, [0, -1]].any() or used[:, :, :, [0, -1]].any()):
         sys.exit("The model or its shadow is cut off at the edge. Use a larger --cell and move the --pivot. Never shrink the model.")
 
     def sheet(cells):
         return Image.fromarray(np.concatenate([np.concatenate(list(row), 1) for row in cells], 0))
 
-    folder, previews = ROOT / "assets/sprites", ROOT / ".screenshots/sprites"
+    folder, previews = ROOT / "assets" / ("tiles" if options.tiles else "sprites"), ROOT / ".screenshots/sprites"
     folder.mkdir(parents=True, exist_ok=True)
     previews.mkdir(parents=True, exist_ok=True)
     body, shadow = sheet(sprites), sheet(shadows)
     body.save(folder / f"{options.name}.png")
-    shadow.save(folder / f"{options.name}_shadow.png")
+    if not options.tiles and not options.no_shadow:
+        shadow.save(folder / f"{options.name}_shadow.png")
     preview = Image.new("RGBA", body.size, PREVIEW_GROUND)
     preview.alpha_composite(shadow)
     preview.alpha_composite(body)
@@ -121,8 +156,12 @@ def main() -> int:
     for index, name in enumerate(samples["names"]):
         share = lit[solid & (samples["material"] == index)]
         print(f"{name:12} {share.size:6} px, {100 * share.mean() if share.size else 0:3.0f} % lit")
-    print(f"sprite   assets/sprites/{options.name}.png, {body.width} x {body.height} px")
-    print(f"offset   {width // 2 - pivot[0]}, {height // 2 - pivot[1]} (for a centred Sprite2D, so that its position is the model's origin)")
+    print(f"sprite   {(folder / options.name).relative_to(ROOT).as_posix()}.png, {body.width} x {body.height} px")
+    if options.tiles:
+        for block, part in enumerate(samples["parts"]):
+            print(f"rows     {block * options.views:3} to {(block + 1) * options.views - 1:3}  {part}")
+    else:
+        print(f"offset   {width // 2 - pivot[0]}, {height // 2 - pivot[1]} (for a centred Sprite2D, so that its position is the model's origin)")
     print(f"preview  {(previews / f'{options.name}.png').as_posix()}")
     return 0
 

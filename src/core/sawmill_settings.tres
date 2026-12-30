@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="MillSettings" format=3]
+
+[ext_resource type="Script" path="res://src/core/mill_settings.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+takes = 0
+gives = 1
+needed_level = 2
+seconds_per_item = 3.0
+yield_per_item = 2
+cells_per_second = 1.0
+hook_seconds = 1.0
+handle_seconds = 0.5
+bank_spot = Vector2(1, 0.66)
+machine_spot = Vector2(1.02, -0.35)

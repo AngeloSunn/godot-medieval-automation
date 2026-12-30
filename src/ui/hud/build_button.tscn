@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/hud/build_button.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/plank_icon.png" id="2"]
+
+[node name="BuildButton" type="Button"]
+custom_minimum_size = Vector2(52, 64)
+focus_mode = 0
+toggle_mode = true
+script = ExtResource("1")
+short_colour = Color(0.87, 0.35, 0.25, 1)
+
+[node name="Picture" type="TextureRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 2.0
+offset_top = 2.0
+offset_right = 50.0
+offset_bottom = 50.0
+mouse_filter = 2
+stretch_mode = 3
+
+[node name="Key" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 5.0
+offset_top = 4.0
+offset_right = 14.0
+offset_bottom = 12.0
+
+[node name="Plank" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 9.0
+offset_top = 49.0
+offset_right = 27.0
+offset_bottom = 61.0
+mouse_filter = 2
+texture = ExtResource("2")
+stretch_mode = 3
+
+[node name="Cost" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 32.0
+offset_top = 51.0
+offset_right = 48.0
+offset_bottom = 59.0

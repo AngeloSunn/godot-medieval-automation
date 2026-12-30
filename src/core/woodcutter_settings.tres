@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="WorkerSettings" format=3]
+
+[ext_resource type="Script" path="res://src/core/worker_settings.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+reach = 8.0
+cells_per_second = 1.2
+work_seconds = 4.0
+throw_seconds = 0.5
+rest_seconds = 1.5

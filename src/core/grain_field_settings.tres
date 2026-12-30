@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="GrainFieldSettings" format=3]
+
+[ext_resource type="Script" path="res://src/core/grain_field_settings.gd" id="1"]
+[ext_resource type="Resource" path="res://src/core/farmer_settings.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+seconds_to_ripen = 60.0
+farmer = ExtResource("2")

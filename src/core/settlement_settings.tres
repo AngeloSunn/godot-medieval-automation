@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="SettlementSettings" format=3]
+
+[ext_resource type="Script" path="res://src/core/settlement_settings.gd" id="1"]
+[ext_resource type="Resource" path="res://src/core/sawmill_settings.tres" id="2"]
+[ext_resource type="Resource" path="res://src/core/woodcutter_settings.tres" id="3"]
+[ext_resource type="Resource" path="res://src/core/storehouse_settings.tres" id="4"]
+[ext_resource type="Resource" path="res://src/core/grain_field_settings.tres" id="5"]
+[ext_resource type="Resource" path="res://src/core/grain_mill_settings.tres" id="6"]
+
+[resource]
+script = ExtResource("1")
+starting_planks = 20
+costs = Dictionary[int, int]({
+0: 8,
+1: 4,
+2: 6,
+3: 3,
+4: 10
+})
+sawmill = ExtResource("2")
+woodcutter = ExtResource("3")
+slide_seconds = 0.8333
+storehouse = ExtResource("4")
+grain_field = ExtResource("5")
+grain_mill = ExtResource("6")

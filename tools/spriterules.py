@@ -16,7 +16,9 @@ def palette_colours(root: Path) -> set[tuple[int, int, int]]:
 
 
 def _check_sprite(path: str, image: Image.Image, colours: set[tuple[int, int, int]]) -> list[Finding]:
-    pixels = [tuple(map(int, pixel)) for pixel in np.unique(np.asarray(image.convert("RGBA")).reshape(-1, 4), axis=0)]
+    # why: comparing each pixel as one number is about 100 times faster than np.unique(..., axis=0)
+    distinct = np.unique(np.asarray(image.convert("RGBA")).copy().view(np.uint32))
+    pixels = [tuple(map(int, pixel)) for pixel in distinct.view(np.uint8).reshape(-1, 4)]
     visible = [pixel for pixel in pixels if pixel[3] > 0]
     if path.endswith("_shadow.png"):
         if any(pixel != SHADOW for pixel in visible):

@@ -1,0 +1,116 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/game/grain_field/grain_field_view.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/grain_field.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/grain_field_shadow.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/sprites/grain.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/scarecrow.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/scarecrow_shadow.png" id="6"]
+
+[node name="GrainFieldView" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1")
+
+[node name="Body" type="Sprite2D" parent="."]
+z_index = -2
+texture = ExtResource("2")
+vframes = 4
+
+[node name="Shadow" type="Sprite2D" parent="."]
+z_index = -2
+texture = ExtResource("3")
+vframes = 4
+
+[node name="ScarecrowShadow" type="Sprite2D" parent="."]
+z_index = -1
+position = Vector2(0, -16)
+texture = ExtResource("6")
+offset = Vector2(0, -28)
+
+[node name="Scarecrow" type="Sprite2D" parent="."]
+position = Vector2(0, -16)
+texture = ExtResource("5")
+offset = Vector2(0, -28)
+
+[node name="Crops" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Plants0" type="Sprite2D" parent="Crops"]
+texture = ExtResource("4")
+offset = Vector2(0, -8)
+hframes = 24
+
+[node name="Plants1" type="Sprite2D" parent="Crops"]
+texture = ExtResource("4")
+offset = Vector2(0, -24)
+hframes = 24
+
+[node name="Plants2" type="Sprite2D" parent="Crops"]
+texture = ExtResource("4")
+offset = Vector2(0, -8)
+hframes = 24
+
+[node name="Plants3" type="Sprite2D" parent="Crops"]
+texture = ExtResource("4")
+offset = Vector2(0, -24)
+hframes = 24
+
+[node name="Plants4" type="Sprite2D" parent="Crops"]
+texture = ExtResource("4")
+offset = Vector2(0, -8)
+hframes = 24
+
+[node name="Plants5" type="Sprite2D" parent="Crops"]
+texture = ExtResource("4")
+offset = Vector2(0, -24)
+hframes = 24
+
+[node name="Plants6" type="Sprite2D" parent="Crops"]
+texture = ExtResource("4")
+offset = Vector2(0, -8)
+hframes = 24
+
+[node name="Plants7" type="Sprite2D" parent="Crops"]
+texture = ExtResource("4")
+offset = Vector2(0, -24)
+hframes = 24
+
+[node name="Plants8" type="Sprite2D" parent="Crops"]
+texture = ExtResource("4")
+offset = Vector2(0, -8)
+hframes = 24
+
+[node name="Plants9" type="Sprite2D" parent="Crops"]
+texture = ExtResource("4")
+offset = Vector2(0, -24)
+hframes = 24
+
+[node name="Plants10" type="Sprite2D" parent="Crops"]
+texture = ExtResource("4")
+offset = Vector2(0, -8)
+hframes = 24
+
+[node name="Plants11" type="Sprite2D" parent="Crops"]
+texture = ExtResource("4")
+offset = Vector2(0, -24)
+hframes = 24
+
+[node name="Plants12" type="Sprite2D" parent="Crops"]
+texture = ExtResource("4")
+offset = Vector2(0, -8)
+hframes = 24
+
+[node name="Plants13" type="Sprite2D" parent="Crops"]
+texture = ExtResource("4")
+offset = Vector2(0, -24)
+hframes = 24
+
+[node name="Plants14" type="Sprite2D" parent="Crops"]
+texture = ExtResource("4")
+offset = Vector2(0, -8)
+hframes = 24
+
+[node name="Plants15" type="Sprite2D" parent="Crops"]
+texture = ExtResource("4")
+offset = Vector2(0, -24)
+hframes = 24

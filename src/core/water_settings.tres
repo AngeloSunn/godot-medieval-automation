@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="WaterSettings" format=3]
+
+[ext_resource type="Script" path="res://src/core/water_settings.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+channel_share = 0.3
+loss_per_cell = 1
+low_from = 4
+middle_from = 12
+high_from = 24
+low_speed = 0.35
+middle_speed = 0.6
+high_speed = 0.9

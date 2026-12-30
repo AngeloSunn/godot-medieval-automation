@@ -37,17 +37,30 @@ Angelo looks at every sprite before it counts as done.
 | Camera | orthographic, 43 degrees down, turned 45 degrees |
 | Colours | `art/palette.json`: one shade and one lit tone per material |
 | Light | straight from above: a pixel is lit when it faces up and nothing is above it |
-| Shadow | its own `_shadow.png`, flat black, alpha 64. Draw it below everything that stands |
+| Shadow | its own `_shadow.png`, flat black, alpha 64. Draw it below everything that stands: `z_index = -1` on the shadow |
 
 - **New colours** go into the palette, not into one sprite. Dark and saturated, with blue at 0 in greens, browns and oranges. Lit is shade x 1.5 per channel, and x 1.25 for bone and white. No pure white.
 - **About 15 to 25 % of the main material is lit.** `tools/render_sprite.py` prints the share. Flat roofs and planks may have more.
-- **Moving parts are rendered frames.** A turning wheel is a row of sprites, not a rotated one. Pixels that do not move keep their colour from frame to frame.
-- `assets/tiles/ground_placeholder.png` is a stand-in: three flat diamonds in the right size and colours.
+- **Moving parts are rendered frames.** A turning wheel is a row of sprites, not a rotated one. Pixels that do not move keep their colour from frame to frame. Everything on the map changes its picture on the same beat, 12 times per second, so a movement that takes a second has 12 frames, or 6 that stay for two beats.
+- `assets/tiles/ground_placeholder.png` is a stand-in: two flat diamonds in the right size and colours.
+- **Ground tiles** are models too, one top-level object per tile, rendered with `--tiles`. What they leave to the ground below has the material `Holdout`. Their edges are only uneven inside the tile, so that neighbours meet. To change the rivers, edit `tools/blender/build_river_tiles.py` and run the two commands at its top.
+- **People** are 1.7 m tall with big heads, hands and boots, and have eight views. A tool leads with its edge. What they hold never vanishes: it leaves the hands in the same frame in which it appears in the water, on the slide or in the machine. A machine keeps the near end of its floor free for the person who works there.
+- **What a person or an item passes stays visible.** A tall building has its open side at +x in the model, and `--mirror` keeps that side at the near end in all four views.
+- **Flat things that people walk on**, such as the soil of a field, are drawn below all shadows: `z_index = -2`. Plants that people wade through are cut into a half behind them and a half in front.
+- **Trees** come from the pack. `tools/blender/build_trees.py` cuts them into a stump and a part that falls.
+- **Water** has four levels. It gets lighter and narrower as it falls, and shows more of the bank.
+
+## Interface
+
+- Its pixels are as big as those of the world: the layer is enlarged by 2, and everything in it is drawn at 1.
+- Dark wood panels with iron nails, in colours of the palette. They are in `assets/ui/` and `src/ui/theme.tres`.
+- The font is Public Pixel by GGBotNet (CC0), at size 8 or a multiple of it.
+- Pictures and numbers before words. Buttons show their key.
 
 ## Making a sprite
 
 1. Start Blender: `uv run tools/start_blender.py`. The MCP server is set up in the project.
 2. Build at real size in small steps, and look at the result between steps. The front faces -Y, the thing stands on z = 0, and its origin is the bottom centre. Name each material after an entry in the palette.
 3. Save the model as `art/<name>.blend`.
-4. `uv run tools/render_sprite.py <name>` writes the sprite and its shadow to `assets/sprites/`. Look at the preview it prints. `--views 4` renders a machine that can be turned, `--frames 1,5,9` an animation, and `--help` lists the rest.
+4. `uv run tools/render_sprite.py <name>` writes the sprite and its shadow to `assets/sprites/`. Look at the preview it prints. `--views 4` renders a machine that can be turned, `--frames 1,5,9` an animation, `--tiles` ground tiles, `--below 0.24` keeps what hangs that many metres below the ground, such as a wheel in the water, and `--help` lists the rest.
 5. Look at it in the game with the screenshot tool, next to other sprites. The preview is not proof that it fits.
