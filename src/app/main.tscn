@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://src/game/ground/ground.tscn" id="1_17qro"]
+
+[node name="Main" type="Node2D" unique_id=1043947561]
+
+[node name="Ground" parent="." unique_id=541164894 instance=ExtResource("1_17qro")]
+
+[node name="Camera" type="Camera2D" parent="." unique_id=1768506001]
+zoom = Vector2(2, 2)
